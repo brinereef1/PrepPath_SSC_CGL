@@ -243,7 +243,7 @@ Why are home lights commonly wired in parallel?|They can operate independently|T
 A 2 kW heater operates for three hours. How much energy does it consume?|6 kWh|5 kWh|1.5 kWh|0.67 kWh|Energy is power multiplied by time. 2 × 3 = 6 kWh.
 
 Atoms, reactions, acids and bases
-An atom has protons and neutrons in its nucleus and electrons around it. The number of protons identifies the element. Chemical changes rearrange atoms into new substances. Physical changes leave the substance’s identity intact.
+An atom has a central nucleus containing protons, with electrons around it. Most nuclei also contain neutrons. Ordinary hydrogen has one proton and no neutrons. The number of protons identifies the element. Chemical changes rearrange atoms into new substances. Physical changes leave the substance’s identity intact.
 Melting ice changes solid water to liquid water. Rust forming on iron makes new substances through reactions with oxygen and moisture.|At room temperature, pH below 7 usually means an acidic solution, 7 is neutral at 25°C and above 7 is basic.|An acid and a base can neutralise each other. Hydrochloric acid and sodium hydroxide form sodium chloride and water.
 An isotope has the same proton count but a different neutron count. Ions form when atoms gain or lose electrons.
 Proton|Positive|Neutron|Neutral|Electron|Negative|Atomic number|Proton count

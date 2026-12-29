@@ -30,7 +30,7 @@ const labs={
 }
 function visual(u){
  const l=labs[u.key],tiles=u.tiles.map((t,i)=>i%2?'':`<div><span>${html(t)}</span><b>${html(u.tiles[i+1])}</b></div>`).join('')
- return `<div class="learningVisual ${u.subject}">${l?`<h3>${l[0]}</h3><div id="diagram"></div><label class="slider">${l[4]}<input id="lab" type="range" min="${l[1]}" max="${l[2]}" step="${l[5]||1}" value="${l[3]}" aria-describedby="insight"><output id="num"></output></label><div id="insight" aria-live="polite"></div>`:`<div class="eyebrow">At a glance</div><div class="tiles">${tiles}</div><details class="recall"><summary>Test your memory</summary><p>Hide the values, then choose each tile to reveal its answer.</p><div class="tiles">${u.tiles.map((t,i)=>i%2?'':`<button onclick="this.lastElementChild.hidden=false;this.querySelector('em').hidden=true"><span>${html(t)}</span><em>Reveal</em><strong hidden>${html(u.tiles[i+1])}</strong></button>`).join('')}</div></details>`}</div>`
+ return `<div class="learningVisual ${u.subject}">${l?`<h3>${l[0]}</h3><div id="diagram"></div><label class="slider">${l[4]}<input id="lab" type="range" min="${l[1]}" max="${l[2]}" step="${l[5]||1}" value="${l[3]}" aria-describedby="insight"><output id="num"></output></label><div id="insight" aria-live="polite"></div><div class="eyebrow referenceTitle">Reference values</div><div class="tiles">${tiles}</div>`:`<div class="eyebrow">At a glance</div><div class="tiles">${tiles}</div><details class="recall"><summary>Test your memory</summary><p>Hide the values, then choose each tile to reveal its answer.</p><div class="tiles">${u.tiles.map((t,i)=>i%2?'':`<button onclick="this.lastElementChild.hidden=false;this.querySelector('em').hidden=true"><span>${html(t)}</span><em>Reveal</em><strong hidden>${html(u.tiles[i+1])}</strong></button>`).join('')}</div></details>`}</div>`
 }
 function activateVisual(u){
  if(!labs[u.key])return
@@ -97,7 +97,8 @@ function activateVisual(u){
   canvas=rect(165,6,170,170,'white')+range(v+1,i=>line(165+i*170/v,6,165+i*170/v,176,g)+line(165,6+i*170/v,335,6+i*170/v,g))+rect(167,8,170/v-4,170/v-4,a)
   note='Count all sizes, from a single cell up to the whole grid. '+Array.from({length:v},(_,i)=>(v-i)+'²').join(' + ')+' = '+(v*(v+1)*(2*v+1)/6)+' squares.';break}
  case 'logic21':{
-  h=215;canvas=line(140,174,320,174,g,4)+line(320,174,320,174-v*17,g,4)+line(140,174,320,174-v*17,blue,3)+text(230,200,'3 km east')+text(392,174-v*8.5,v+' km north')+text(106,166,'Start')+dot(320,174-v*17)
+  const scale=150/Math.max(3,v),left=290-3*scale,top=174-v*scale
+  h=215;canvas=line(left,174,290,174,g,4)+line(290,174,290,top,g,4)+line(left,174,290,top,blue,3)+text((left+290)/2,201,'3 km east')+text(367,(174+top)/2,v+' km north')+text(left-37,169,'Start')+dot(290,top)
   note='The blue shortcut is √(3² + '+v+'²) ≈ '+fmt(Math.hypot(3,v))+' km. The green path is '+(3+v)+' km.';break}
  case 'stat19':{
   canvas=range(209,i=>{let x=(i-104)/10;return rect(42+i*2,165-145/v*Math.exp(-x*x/(2*v*v)),2.2,145/v*Math.exp(-x*x/(2*v*v)),Math.abs(x)<=v?g:blue)})+line(36,165,468,165)+text(250,184,'0')+text(250-v*20,184,-v)+text(250+v*20,184,v)

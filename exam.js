@@ -6,12 +6,12 @@ const formats=[
 ]
 let examState=null,typingOn=false
 const timeStr=sec=>Math.floor(sec/60).toString().padStart(2,'0')+':'+(sec%60).toString().padStart(2,'0')
-const optionsFor=(s,c='')=>Object.values(bank).filter(q=>(s==='mixed'?core.includes(q.subject):q.subject===s)&&(!c||catalog[q.key].chapter===c))
+const optionsFor=(s,c='')=>Object.values(bank).filter(q=>!q.dailyOnly&&(s==='mixed'?core.includes(q.subject):q.subject===s)&&(!c||catalog[q.key].chapter===c))
 function practicePage(){
  const k=part&&Object.hasOwn(groups,part)&&part!=='dest'?part:'mixed'
- return `<div class="split first"><section class="panel"><h2>Build a practice set</h2><p>Work at your own pace. Check each answer and read the explanation before moving on.</p>
+ return `<section class="panel dailyPanel">${dailyCard()}</section><div class="split first"><section class="panel"><h2>Build a practice set</h2><p>Work at your own pace. Check each answer and read the explanation before moving on.</p>
  <label>Subject<select id="ps" onchange="adjustPractice()">${subjectOptions(k)}</select></label><label id="chapterlabel">Chapter<select id="ch" onchange="adjustSize()"></select></label><label>Questions<select id="size"></select></label>${action('Start practice','beginPractice()','primary','play')}</section>
- <div class="stack"><div class="panel pastel"><div class="eyebrow">${icon('practice')} Practice accuracy</div><h1>${user.answered?Math.round(100*user.right/user.answered)+'%':'—'}</h1><p>${user.right} right out of ${user.answered} attempts in lessons and practice</p>${link('Mistake book ('+user.miss.length+')','errors','textlink')}</div>
+ <div class="stack"><div class="panel pastel"><div class="eyebrow">${icon('practice')} Practice accuracy</div><h1>${user.answered?Math.round(100*user.right/user.answered)+'%':'—'}</h1><p>${user.right} right out of ${user.answered} attempts in lessons, challenges and practice</p>${link('Mistake book ('+user.miss.length+')','errors','textlink')}</div>
  <div class="panel"><div class="eyebrow">Tier II · Session II</div><h2>Data Entry Speed Test</h2><p>Train with a timed passage and review your typing errors.</p>${link('Typing practice','typing','secondary','dest')}</div></div></div>
  <section class="panel"><h2>Timed subject drills</h2><p>Try one subject under Tier I conditions. You can flag questions and return to them before the timer ends.</p><div class="flex wrap">${core.map(k=>action(short[k],"launchMock(0,'"+k+"')",'secondary')).join('')}</div></section>`
 }
@@ -64,14 +64,14 @@ function current(){let e=examState,s=e.sections[e.section],item=s.items[e.pos];r
 function drawQuestion(){
  const {e,s,item,q}=current(),last=e.pos===s.items.length-1,finish=e.section===e.sections.length-1,answered=s.items.filter(i=>i.pick!==null).length
  let isRight=item.pick===0,checked=item.checked
- $('question').innerHTML=`<div class="testtop"><div><span class="eyebrow">${html(e.title)}</span><h2>${html(s.name)}</h2></div>
+ $('question').innerHTML=`<div class="testtop"><div><span class="eyebrow">${html(e.title)}</span><h2>${html(e.daily?catalog[q.key].title:s.name)}</h2></div>
  <div class="flex">${e.mock?`<b class="timer" id="count">${timeStr(Math.max(0,Math.ceil((e.end-Date.now())/1000)))}</b>`:''}${action('Exit','exitSession()','secondary')}</div></div>
  <div class="testlayout ${e.mock?'':'solo'}"><section class="panel"><div class="flex apart"><b class="small">Question ${e.pos+1} of ${s.items.length}</b>${e.mock?action(item.flag?'Flagged':'Flag','toggleFlag()','textlink','flag'):''}</div>
- ${bar((e.pos+(checked?1:0))/s.items.length*100)}
+ ${bar(e.daily?answered/s.items.length*100:(e.pos+(checked?1:0))/s.items.length*100)}
  <div class="prompt">${html(q.prompt)}</div>
  <div class="options">${item.order.map((idx,i)=>`<button onclick="choose(${idx})" aria-pressed="${idx===item.pick}" class="choice ${checked?idx===0?'correct':idx===item.pick?'wrong':'':idx===item.pick?'chosen':''}" ${checked?'disabled':''}><span>${'ABCD'[i]}</span><div class="grow">${html(q.options[idx])}</div>${checked&&idx===0?icon('check'):checked&&idx===item.pick?icon('x'):''}</button>`).join('')}</div>
  ${checked?`<div class="feedback ${isRight?'':'bad'}"><b>${isRight?'Correct':'Look at this step again'}</b><p>${html(q.why)}</p></div>`:''}
- <div class="flex spaced wrap apart">${e.mock?`<div class="flex">${e.pos?action('Previous','pickQuestion('+(e.pos-1)+')','secondary'):''}${action('Clear','choose(null)','textlink')}</div>${action(last?(finish?'Submit test':'Finish subject'):'Next',last?'confirmSection()':'pickQuestion('+(e.pos+1)+')')}`:`<span class="small">${short[q.subject]}</span>${checked?action(last?'See results':'Next question',last?'complete()':'pickQuestion('+(e.pos+1)+')'):`<button class="primary" onclick="checkChoice()" ${item.pick===null?'disabled':''}>Check answer</button>`}`}</div>
+ ${e.daily?dailyControls(e,s):`<div class="flex spaced wrap apart">${e.mock?`<div class="flex">${e.pos?action('Previous','pickQuestion('+(e.pos-1)+')','secondary'):''}${action('Clear','choose(null)','textlink')}</div>${action(last?(finish?'Submit test':'Finish subject'):'Next',last?'confirmSection()':'pickQuestion('+(e.pos+1)+')')}`:`<span class="small">${short[q.subject]}</span>${checked?action(last?'See results':'Next question',last?'complete()':'pickQuestion('+(e.pos+1)+')'):`<button class="primary" onclick="checkChoice()" ${item.pick===null?'disabled':''}>Check answer</button>`}`}</div>`}
  </section>${e.mock?`<aside class="panel navigator"><h3>Subject ${e.section+1} of ${e.sections.length}</h3><p class="small">${answered} answered · ${s.items.filter(i=>i.flag).length} flagged</p><div class="palette">${s.items.map((it,i)=>`<button class="${it.pick!==null?'filled':''} ${e.pos===i?'current':''} ${it.flag?'flagged':''}" onclick="pickQuestion(${i})">${i+1}</button>`).join('')}</div>${action(finish?'Submit test':'Finish subject','confirmSection()','secondary')}</aside>`:''}</div>`
  persist()
 }
@@ -97,10 +97,10 @@ function advanceSection(expired=false){
  if(++examState.section>=examState.sections.length){complete();return}
  const e=examState;e.pos=0;e.end=(expired?e.end:Date.now())+1000*e.sections[e.section].limit;drawQuestion();window.scrollTo(0,0)
 }
-function exitSession(){popup('Leave this session?',`<p>${examState.mock?'This attempt will be discarded. Only a submitted test receives a score.':'Checked answers are saved. Finish the whole quiz to record completion.'}</p><div class="flex">${action('Keep going','closePop()')}${action('Leave','abandon()','secondary')}</div>`)}
+function exitSession(){popup('Leave this session?',`<p>${examState.daily?'Leaving discards these answers. You can restart the challenge today.':examState.mock?'This attempt will be discarded. Only a submitted test receives a score.':'Checked answers are saved. Finish the whole quiz to record completion.'}</p><div class="flex">${action('Keep going','closePop()')}${action('Leave','abandon()','secondary')}</div>`)}
 function abandon(){let t=examState.returnTo;examState=null;persist();go(t)}
 function complete(){
- const e=examState,items=e.sections.flatMap(x=>x.items),id=Date.now(),value=e.mock?e.format===1?3:2:1,penalty=e.mock?e.format===1?1:0.5:0
+ const e=examState,items=e.sections.flatMap(x=>x.items),id=Math.max(Date.now(),(user.history[0]?.id||0)+1),value=e.mock?e.format===1?3:2:1,penalty=e.mock?e.format===1?1:0.5:0
  let results=e.sections.map(s=>{
   const ok=s.items.filter(v=>v.pick===0).length,bad=s.items.filter(v=>v.pick>0).length
   return {name:s.name,ok,bad,blank:s.items.length-ok-bad,score:ok*value-bad*penalty,max:s.items.length*value}
@@ -108,7 +108,11 @@ function complete(){
  if(e.mock)items.forEach(record)
  let scored=e.format===1?results.slice(0,4):results
  let r={id,title:e.title,results,score:scored.reduce((a,x)=>a+x.score,0),max:scored.reduce((a,x)=>a+x.max,0),items:items.map(it=>[it.id,it.pick]),mock:e.mock,format:e.format,lesson:e.lesson,back:e.returnTo}
- if(e.lesson){user.done[e.lesson]??=day();user.studied[e.lesson]=r.score/r.max}
+ if(e.daily){
+  r.daily=e.daily
+  for(const it of items){record(it);user.answered++;if(it.pick===0)user.right++}
+ }
+ if(e.lesson){trackStudy(e.lesson);user.done[e.lesson]??=day();user.studied[e.lesson]=r.score/r.max}
  if(e.mixed&&items.length>=10)user.practiceDays[day()]=true
  user.history.unshift(r);user.history=user.history.slice(0,100);active();examState=null;persist();go('result/'+id)
 }
@@ -128,14 +132,14 @@ function resultPage(id){
  let r=user.history.find(x=>x.id===+id)
  if(!r)return empty('This result is unavailable','Your most recent sessions are kept in this browser.','tests','Mock tests')
  let unit=catalog[r.lesson],next=unit&&groups[unit.subject][unit.no],bad=r.items.filter(([id,pick])=>pick>0).length
- return `<div class="panel pastel"><div class="eyebrow">${r.lesson?'Lesson complete':r.mock?'Mock test result':'Practice complete'}</div><h1>${html(r.title)} · ${r.score} / ${r.max}</h1>
+ return `<div class="panel pastel"><div class="eyebrow">${r.lesson?'Lesson complete':r.daily?'Daily challenge complete':r.mock?'Mock test result':'Practice complete'}</div><h1>${html(r.title)} · ${r.score} / ${r.max}</h1>
  ${r.format===1?'<p>Computer Knowledge is shown separately below and is excluded from the 390 merit marks.</p>':''}
- <p>${bad?bad+' incorrect. Review the solutions below or retry from your mistake book.':'No incorrect answers. Check below for any skipped questions.'}</p>
- <div class="flex wrap">${unit?link('Review lesson','lesson/'+unit.key,'secondary')+action('Try again',"beginLesson('"+unit.key+"')",'secondary')+link(unit.subject==='dest'?'Typing practice':next?'Next lesson':'Study plan',unit.subject==='dest'?'typing':next?'lesson/'+next.key:'plan','primary'):link('Back to '+(r.mock?'tests':'practice'),r.back,'primary')}${bad?link('Mistake book','errors','secondary'):''}${r.format===1?link('Start DEST','typing','primary'):''}</div></div>
+ <p>${bad?bad+' incorrect. Review the solutions below or retry from your mistake book.':r.daily?'Every answer was correct. Open a question below to review the reasoning.':'No incorrect answers. Check below for any skipped questions.'}</p>
+ <div class="flex wrap">${unit?link('Review lesson','lesson/'+unit.key,'secondary')+action('Try again',"beginLesson('"+unit.key+"')",'secondary')+link(unit.subject==='dest'?'Typing practice':next?'Next lesson':'Study plan',unit.subject==='dest'?'typing':next?'lesson/'+next.key:'plan','primary'):link('Back to '+(r.daily?'challenge':r.mock?'tests':'practice'),r.back,'primary')}${bad?link('Mistake book','errors','secondary'):''}${r.format===1?link('Start DEST','typing','primary'):''}</div></div>
  <div class="panel">${r.results.map(s=>`<div class="unit apart"><div><h3>${s.name}</h3><p class="small">${s.ok} correct · ${s.bad} wrong · ${s.blank} blank</p></div><b>${s.score} / ${s.max}</b></div>`).join('')}</div>
- ${revisionList(r)}
+ ${revisionList(r)}${dailyBreakdown(r)}${unit?'<section class="panel dailyPanel">'+dailyCard()+'</section>':''}
  <div class="sectionTitle"><h2>Review answers</h2><label class="flex"><input type="checkbox" onchange="document.getElementById('review').classList.toggle('missOnly',this.checked)">Missed only</label></div>
- <div class="panel" id="review">${r.items.map(([id,pick],j)=>{let q=bank[id];return `<details class="${pick===0?'rightOne':'notRight'}"><summary>${j+1}. ${html(q.prompt)} ${icon(pick===0?'check':pick===null?'clock':'x',18)}</summary><p>Your answer · ${pick===null?'Skipped':html(q.options[pick])}</p><b>Correct answer · ${html(q.answer)}</b><p>${html(q.why)}</p>${link('Study '+html(catalog[q.key].title),'lesson/'+q.key,'textlink')}</details>`}).join('')}${r.items.every(x=>x[1]===0)?'<p class="noneMiss">You answered every question correctly.</p>':''}</div>`
+ <div class="panel" id="review">${r.items.map(([id,pick],j)=>{let q=bank[id];return `<details class="${pick===0?'rightOne':'notRight'}"${r.daily&&pick!==0?' open':''}><summary>${j+1}. ${html(q.prompt)} ${icon(pick===0?'check':pick===null?'clock':'x',18)}</summary><p>Your answer · ${pick===null?'Skipped':html(q.options[pick])}</p><b>Correct answer · ${html(q.answer)}</b><p>${html(q.why)}</p>${link('Study '+html(catalog[q.key].title),'lesson/'+q.key,'textlink')}</details>`}).join('')}${r.items.every(x=>x[1]===0)?'<p class="noneMiss">You answered every question correctly.</p>':''}</div>`
 }
 setInterval(()=>{
  if(examState?.mock&&page==='session'){

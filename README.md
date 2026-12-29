@@ -10,6 +10,12 @@ Open index.html in a modern browser. All lessons, questions, diagrams and illust
 4. Try the subject drills and timed mocks. Check missed and unanswered questions after a test. Use a full keyboard for the Data Entry Speed Test.
 5. Open General Awareness and use the current affairs notebook to collect new events.
 
+## Daily challenge
+
+Finish a lesson quiz to include that topic in today's test. If you only read the lesson, use “Add to today’s test” below the examples. Submitting typing practice with text also includes the typing lesson. Open Daily challenge on the dashboard or study plan. Answer one question per distinct lesson. Use the numbers to revisit any answer, then submit from the final question. Each correct answer earns one point. Review explanations and open the lesson beside any missed question.
+
+Repeating a lesson on a later day adds it to that day's test. Review the same topic twice in one day and it appears once. If you learn more after finishing, start another test to cover the expanded list. Retakes rotate through the questions for each lesson. The list resets at local midnight. The Challenge history shows up to 20 recent challenges from the latest 100 recorded sessions.
+
 Progress and notes stay in browser storage. Keep the same file path and browser profile. Moving the file, clearing site data or using a private window can lose progress. For reliable long-term storage, use the same hosted origin. The question bank is finite. Original questions can appear again across attempts. News coverage is a selection from 2026, with links to the original sources. This is an independent study aid.
 
 ## Files
@@ -17,7 +23,9 @@ Progress and notes stay in browser storage. Keep the same file path and browser 
 - index.html loads the style sheet and plain JavaScript files in dependency order.
 - base.js defines subjects, lesson registration, display helpers and storage.
 - math.js, language.js, world.js and special.js supply subject content.
+- The five coach files add an explanation, a guided example, a common mistake and an independent question with a solution for each lesson. Match the subject key and lesson number when editing.
 - visuals.js supplies the diagrams and interactive controls.
+- daily.js tracks today's lessons and builds the challenge. The four bridge files supply a beginner introduction and an extra test question for every lesson, matched by lesson key.
 - exam.js implements practice and mock timing, section locking and raw scoring.
 - typing.js contains the typing exercise and approximate character comparison.
 - app.js manages navigation, study plans, lessons, revision tools and the exam guide.

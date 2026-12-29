@@ -38,6 +38,10 @@ function add(subject,chapter,title,concept,steps,tip,questions,tiles){
  const unit={key,subject,chapter,title,concept,steps,tip,quiz,tiles,no:list.length+1}
  list.push(unit);all.push(unit);catalog[key]=unit
 }
+const teaching=Object.create(null)
+function coach(key,heading,intro,why,problem,steps,trap,question,solution){
+ teaching[key]={heading,intro,why,problem,steps,trap,question,solution}
+}
 const paths={
  math:'M6 2h12q2 0 2 2v16q0 2-2 2H6q-2 0-2-2V4q0-2 2-2ZM8 6h8v3H8zM8 13h.1m3.9 0h.1m3.9 0h.1M8 17h.1m3.9 0h.1m3.9 0h.1',
  logic:'M3 7h5a3 3 0 1 1 5 0h5v5a3 3 0 1 1 0 5v4h-6a3 3 0 1 0-5 0H3v-5a3 3 0 1 0 0-5z',
